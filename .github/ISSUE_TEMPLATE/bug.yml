@@ -1,0 +1,15 @@
+name: Report a bug
+description: Report a reproducible problem using non-private evidence.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Include the rule settings, source row (if public), expected result, and steps.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Build or environment
+      description: Provide the demo or commit and browser or Python version.

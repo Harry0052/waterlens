@@ -80,3 +80,11 @@ One defect showed up while scoring an exported alarm file: the text summary assu
 - The two baselines are reference rules. A file of external alarms can be scored, and that file can be wrong.
 - One missing interval on the frozen day does not drop the day below 90 percent coverage. A larger outage does, and the report has to be read for the exclusion reason.
 - setuptools advisories remain relevant for anyone who builds packages with an older setuptools than 84.2.1. The pinned build requirement is the mitigation in this repository.
+
+## Measured-data browser benchmark
+
+The separate browser benchmark evaluates frozen rule settings against all 40,428 naturally observed, source-labeled rows. It is descriptive, not a held-out generalization study. An alarm triggers on the first qualifying reading whose start is at least the configured duration after the run began. A row is flagged if the rule raises any alert; separate alerts in the same row do not affect the day-level count.
+
+At a 1 L per five-minute interval threshold, the immediate rule flags 9,663 of 9,684 leak-labeled days and 28,043 of 30,744 no-leak-labeled days. At 15 minutes of persistence, the rules flag 8,509 and 24,634 respectively. This is a trade-off, not a recommended customer alert policy. Strong apparent performance can reflect how the source inferred the labels; day classes are not independently verified timestamped leak events.
+
+The rows do not carry household identity or verified event start times. A defensible held-out household split, calibration, daily clustering bootstrap and delay estimate are not possible from this release. The existing event harness's generated fixtures are deterministic logic checks, not validated simulations of a target population. The published demo does not include them. Data source, license, pinned checksum and processing: [data sources](data-sources.md).

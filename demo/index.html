@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A reproducible comparison of water leak alert rules on open household meter data.">
+<title>WaterLens · Household meter benchmark</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to benchmark</a>
+<header class="frame"><a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 36 36"><path d="M18 4C13 12 8 17 8 23a10 10 0 0 0 20 0C28 17 23 12 18 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 24c3 1 7-2 10 0" fill="none" stroke="currentColor" stroke-width="2"/></svg> WaterLens</a><a href="https://github.com/Harry0052/waterlens">Source code</a></header>
+<main id="main" class="frame">
+<section class="hero"><p class="eyebrow">Open-data benchmark</p><h1>When does water use look like a leak?</h1><p>Compare two alert rules across anonymized household meter records. See how waiting for sustained flow changes the trade-off between missed leak days and false alerts.</p><div class="tags"><span id="record-count">Measured household water use</span><span>5-minute readings</span><span>Reproducible evaluation</span></div></section>
+<div class="workspace" id="benchmark" hidden>
+<section class="card compare" aria-labelledby="compare-title"><div class="section-head"><div><p class="eyebrow">Compare detectors</p><h2 id="compare-title">The cost of waiting</h2></div><a download="waterlens-detector-results.csv" id="download">Download results CSV</a></div>
+<form id="options" class="options"><label>Volume threshold<select id="threshold"><option value="1">1 L per interval</option><option value="5">5 L per interval</option></select></label><label>Persistence wait<select id="wait"><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label></form>
+<div class="scroller"><table><caption>Whole-day scoring against the published labels</caption><thead><tr><th scope="col">Rule</th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">False alert rate</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p id="summary" class="takeaway" aria-live="polite"></p>
+</section>
+<section class="card inspect" aria-labelledby="inspect-title"><div class="section-head"><div><p class="eyebrow">Open a meter trace</p><h2 id="inspect-title">See what triggered</h2></div></div>
+<div class="options"><label>Published class<select id="class"></select></label><label>Example meter-day<select id="day"></select></label></div>
+<div class="legend"><span class="key volume">Metered volume</span><span class="key threshold">Threshold alert</span><span class="key persistence">Persistence alert</span></div>
+<figure><svg id="trace" viewBox="0 0 800 233" role="img" aria-labelledby="chart-title chart-desc"></svg><figcaption id="trace-summary"></figcaption></figure>
+<details><summary>View meter readings table</summary><div class="scroller readings"><table><caption>Recorded intervals from the selected source row</caption><thead><tr><th scope="col">Elapsed time</th><th scope="col">Volume (L)</th><th scope="col">Threshold</th><th scope="col">Persistence</th></tr></thead><tbody id="readings"></tbody></table></div></details>
+</section></div>
+<p id="status" role="status">Loading the benchmark data…</p>
+<noscript><p>Enable JavaScript to interact with this local-to-your-browser benchmark, or use the <a href="benchmark.json">computed data</a> directly.</p></noscript>
+<section class="method"><h2>What this benchmark can tell you</h2><p>A day is flagged if at least one alert is raised. Recall is the share of source-labeled leak days flagged, precision is the share of flagged days labeled leak, and false alert rate is the share of non-leak days flagged. Published labels apply to the whole row, not to specific intervals. This demo can’t estimate detection delay, assign causes to false alerts, or diagnose a leak.</p><p>Data: Zese, Bellodi, Luciani &amp; Alvisi, <a href="https://doi.org/10.1109/ACCESS.2021.3111113">Neural Network Techniques for Detecting Intra-Domestic Water Leaks of Different Magnitude</a>. <a href="https://github.com/rzese/Intra-Domestic-Water-Leaks-Dataset">Original dataset</a> and adapted benchmark extracts: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Volumes converted to liters; examples use a relative time axis. Code: MIT.</p></section>
+</main><footer class="frame">WaterLens · Research benchmark, not a monitoring or inspection tool.</footer>
+</body></html>
