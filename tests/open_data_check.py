@@ -5,6 +5,7 @@ from pathlib import Path
 
 from build_public_demo import PRESETS, SHAPE, parse_rows, reference, trigger_map
 from fetch_data import SHA256, verify
+from evaluate_diagnostics import simulate
 
 
 class PublishedDataTests(unittest.TestCase):
@@ -29,6 +30,16 @@ class PublishedDataTests(unittest.TestCase):
 
     def test_frozen_counts(self):
         self.assertEqual(self.result["presets"]["1/15"], {"tp": 8509, "fp": 24634, "tn": 6110, "fn": 1175})
+
+    def test_empirical_monte_carlo_cross_check(self):
+        score = self.result["presets"]["1/15"]
+        check = simulate(score["fp"], score["fp"] + score["tn"])
+        self.assertAlmostEqual(check["closed_form"], 24_634/30_744)
+        first, _, last = check["convergence"]
+        lower, upper = last["wilson_95"]
+        self.assertLess(lower, check["closed_form"])
+        self.assertGreater(upper, check["closed_form"])
+        self.assertLess(upper - lower, first["wilson_95"][1] - first["wilson_95"][0])
 
     def test_source_extract_and_reference_detector(self):
         rows = {e["row"]: e for e in self.result["examples"]}
