@@ -1,10 +1,33 @@
 # WaterLens
 
-[**Open the live benchmark**](https://waterlens-benchmark.harrymalhi.chatgpt.site/) · [![CI](https://github.com/Harry0052/waterlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/waterlens/actions/workflows/ci.yml) · [MIT code](LICENSE) · [CC BY-SA data](docs/data-sources.md)
+[![CI](https://github.com/Harry0052/waterlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/waterlens/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://www.python.org/)
 
-Compare threshold and persistence alert rules on 40,428 anonymized, measured residential meter-days. Examine a trace, change the threshold or wait, and export the results as CSV.
+**Live demo:** [https://harry0052.github.io/waterlens/](https://harry0052.github.io/waterlens/) · [Same benchmark on ChatGPT Sites](https://waterlens-benchmark.harrymalhi.chatgpt.site/)
 
-WaterLens does not connect to a meter, shut off water, bill anyone, or diagnose a building. Its public benchmark measures day-level agreement with the published dataset labels; the separate event scorer checks code behavior on generated fixtures.
+WaterLens is a **Python 3.11+** benchmark of two household leak-alert rules. On **40,428 real meter-days**, the simple 1-litre rule with no wait records **28,043 false positives** and **9,663 true positives**.
+
+That preset flags any five-minute interval of at least 1 litre. It catches 9,663 of 9,684 days the dataset labels as a leak, and it also flags 28,043 of 30,744 days labeled no leak (91.2%). Waiting 60 minutes at the same threshold cuts false positives to 2,723 and true positives to 3,348. Counts and the CC BY-SA source are in [docs/validation.md](docs/validation.md) and [docs/data-sources.md](docs/data-sources.md).
+
+![WaterLens first screen: 28,043 false positives, 9,663 true positives, and 2,723 false positives after a 60-minute wait, on 40,428 measured meter-days](docs/images/benchmark-desktop.png)
+
+| Wait at 1 L | True positives | False positives | Share of no-leak days flagged |
+| --- | ---: | ---: | ---: |
+| None | 9,663 | 28,043 | 91.2% |
+| 15 minutes | 8,509 | 24,634 | 80.1% |
+| 60 minutes | 3,348 | 2,723 | 8.9% |
+
+WaterLens does not connect to a meter, shut off water, bill anyone, or diagnose a building. The public page measures day-level agreement with the published labels. The event scorer is a separate check on generated fixtures.
+
+```mermaid
+flowchart LR
+  A[Measured meter archive] --> B[Checksum and row check]
+  B --> C[Threshold and persistence rules]
+  C --> D[Day-level counts and 24 traces]
+  D --> E[Static site]
+  E --> F[GitHub Pages at /waterlens/]
+```
 
 ## Quickstart
 
@@ -12,27 +35,21 @@ WaterLens does not connect to a meter, shut off water, bill anyone, or diagnose 
 make demo
 ```
 
-Open <http://127.0.0.1:8000>. The build downloads a pinned open-data archive the first time, checks its checksum, and uses only the Python standard library. The deployed demo runs without an account or browser-side third-party dependencies.
+Open <http://127.0.0.1:8000>. The first build downloads the pinned archive, checks its checksum, and writes a static site under `dist/`. Runtime code uses the Python standard library. The page has no account and no browser-side third-party scripts. Asset URLs are relative, so the same files work at `/` locally and at `/waterlens/` on GitHub Pages.
 
-```mermaid
-flowchart LR
-  A[Measured meter archive] --> B[Checksum and validation]
-  B --> C[Threshold and persistence]
-  C --> D[Metrics and representative traces]
-  D --> E[Static browser dashboard]
-```
+See [source and licensing](docs/data-sources.md), [architecture](docs/ARCHITECTURE.md), [validation](docs/validation.md), and [foundation choices](docs/foundation.md).
 
-See [source and licensing](docs/data-sources.md), [architecture](docs/ARCHITECTURE.md), [assessment limitations](docs/validation.md), and [foundation choices](docs/foundation.md).
+The GitHub Pages site is deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on pushes to `main`, using `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`. The repository has to use GitHub Actions as the Pages source before that job can publish. Until then, use the ChatGPT Sites link or `make demo`.
 
 ## Supported toolchain
 
-- Python 3.11 or newer. Verified on Python 3.12.3, Linux x86_64.
-- Standard library only at runtime (`zoneinfo`, CSV, JSON).
-- Tests use pytest 9.2.0 and the pins in `requirements-dev.txt`.
+- Language: Python. Requires 3.11 or newer. Verified on Python 3.12.3.
+- Runtime: standard library only (`zoneinfo`, CSV, JSON, `urllib` for the one pinned download).
+- Tests: pytest 9.2.0, pins in `requirements-dev.txt`.
 - Build backend: setuptools 84.2.1.
-- Platforms: a normal CPython install on Linux, macOS, or Windows. The commands below are for a POSIX shell. On Windows, activate the virtual environment with `.venv\Scripts\activate`.
+- Platforms: CPython on Linux, macOS, or Windows. Commands below are for a POSIX shell. On Windows, activate with `.venv\Scripts\activate`.
 
-No paid service and no network access are required after installation.
+No paid service. After the archive is cached, the event scorer needs no network. `make demo` needs network only for the first download of the public zip.
 
 ## Clean install
 
@@ -52,7 +69,7 @@ python -m pip install -e . --no-deps
 python -m waterlens demo --output out/demo
 ```
 
-The command uses generated training and test fixtures to check the event scoring contract, not to assess a detector on real meter data.
+This command checks the event scoring contract on generated fixtures. It does not score the 40,428 meter-days.
 
 Expected persistence result on the held-out household:
 
@@ -101,6 +118,7 @@ Tests:
 
 ```bash
 python -m pytest
+make verify
 ```
 
 ## Fixture terms
@@ -109,17 +127,15 @@ The schedules are original and are generated by `waterlens.schedule.v1`. They ar
 
 ## Build and verification
 
-`make build` writes the demo to `dist/`. `make verify` regenerates it, verifies observed data and reference-detector parity, and checks browser-script syntax. The existing event-level tests use `python -m pytest`.
-
-The current browser demo is statically hosted. The optional GitHub Pages workflow builds on each PR and main push. To activate GitHub Pages deployment from main, configure Pages to use GitHub Actions and set repository variable `ENABLE_GITHUB_PAGES=true`.
+`make build` writes the demo to `dist/`. `make verify` regenerates it, checks the 40,428-row contract and the frozen confusion counts, and checks browser-script syntax. `python -m pytest` runs the event-level tests.
 
 ## Roadmap
 
-Evaluate on data with independently verified event timestamps and group splits before using the tool to compare field performance.
+A comparison of field performance needs data with household ids and independently verified event timestamps. This archive has neither, so the published numbers stay day-level agreement with the source labels.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT code. See [LICENSE](LICENSE). Meter data and demo extracts: CC BY-SA 4.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 
@@ -131,4 +147,4 @@ See [SECURITY.md](SECURITY.md).
 
 ## Changes
 
-See [CHANGELOG.md](CHANGELOG.md). Version 0.1.0 is the first scoring release.
+See [CHANGELOG.md](CHANGELOG.md).

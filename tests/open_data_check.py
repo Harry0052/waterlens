@@ -29,7 +29,16 @@ class PublishedDataTests(unittest.TestCase):
             self.assertLessEqual(score["fp"], baseline["fp"], preset)
 
     def test_frozen_counts(self):
-        self.assertEqual(self.result["presets"]["1/15"], {"tp": 8509, "fp": 24634, "tn": 6110, "fn": 1175})
+        frozen = {
+            "1/0": {"tp": 9663, "fp": 28043, "tn": 2701, "fn": 21},
+            "1/15": {"tp": 8509, "fp": 24634, "tn": 6110, "fn": 1175},
+            "1/60": {"tp": 3348, "fp": 2723, "tn": 28021, "fn": 6336},
+            "5/0": {"tp": 9337, "fp": 27628, "tn": 3116, "fn": 347},
+            "5/15": {"tp": 5799, "fp": 16461, "tn": 14283, "fn": 3885},
+            "5/60": {"tp": 362, "fp": 554, "tn": 30190, "fn": 9322},
+        }
+        for preset, score in frozen.items():
+            self.assertEqual(self.result["presets"][preset], score, preset)
 
     def test_empirical_monte_carlo_cross_check(self):
         score = self.result["presets"]["1/15"]

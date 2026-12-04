@@ -1,6 +1,8 @@
 # Security
 
-WaterLens is a local scoring tool. It does not run a service, store accounts, or connect to meters.
+WaterLens is a local benchmark and a static site. It does not store accounts, take payment, or connect to meters. The published page loads only the files shipped next to it. It does not send meter readings anywhere.
+
+The build downloads one public archive from the URL pinned in `scripts/fetch_data.py` and checks its size and SHA-256 before use. Do not point that step at a private file or a credentialed host.
 
 Report a vulnerability through GitHub private vulnerability reporting:
 
