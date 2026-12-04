@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "waterlens"
 version = "0.1.0"
-description = "Benchmark household water-leak detectors on generated interval traces."
+description = "Benchmark household water-leak alert rules on measured meter-days and generated fixtures."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "WaterLens contributors"}]
-keywords = ["water", "leak", "benchmark", "synthetic"]
+keywords = ["water", "leak", "benchmark", "open-data"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -26,7 +26,8 @@ dev = ["pytest==9.2.0"]
 waterlens = "waterlens.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Harry0052/waterlens"
+Homepage = "https://harry0052.github.io/waterlens/"
+Repository = "https://github.com/Harry0052/waterlens"
 
 [tool.setuptools.packages.find]
 where = ["src"]

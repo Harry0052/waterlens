@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="On 40,428 measured household meter-days, a 1-litre threshold records 28,043 false positives and 9,663 true positives.">
+<title>WaterLens · 28,043 ordinary days flagged as leaks</title>
+<!-- Relative asset URLs so the site works at /waterlens/ on GitHub Pages and at the server root for local preview. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 4C13 12 8 17 8 23a10 10 0 0020 0C28 17 23 12 18 4Z' fill='%2316332f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#finding">Skip to the result</a>
+<header class="site-header">
+<div class="frame bar">
+<a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 36 36"><path d="M18 4C13 12 8 17 8 23a10 10 0 0020 0C28 17 23 12 18 4Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 24c3 1 7-2 10 0" fill="none" stroke="currentColor" stroke-width="2"/></svg> WaterLens</a>
+<nav aria-label="Page">
+<a href="#compare">Compare rules</a>
+<a href="#trace-section">Inspect a day</a>
+<a href="https://github.com/Harry0052/waterlens">Source code</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="hero frame" id="finding" aria-labelledby="finding-title">
+<p class="eyebrow">Python · 40,428 measured meter-days</p>
+<h1 id="finding-title">A one-litre threshold calls 28,043 ordinary days a leak.</h1>
+<p class="lede">The simplest rule flags a day when any five-minute interval reaches 1 litre. On the published labels it catches <strong id="tp-inline">9,663</strong> of 9,684 leak-labeled days, and it also flags <strong id="fp-inline">28,043</strong> of 30,744 days labeled no leak.</p>
+<div class="stats">
+<article class="stat-card fp">
+<p class="stat" id="fp-count">28,043</p>
+<p class="stat-label">False positives</p>
+<p class="stat-detail" id="fp-detail">of 30,744 days labeled no leak · 91.2%</p>
+</article>
+<article class="stat-card tp">
+<p class="stat" id="tp-count">9,663</p>
+<p class="stat-label">True positives</p>
+<p class="stat-detail" id="tp-detail">of 9,684 days labeled leak · 99.8% recall</p>
+</article>
+<article class="stat-card wait">
+<p class="stat" id="wait-fp">2,723</p>
+<p class="stat-label">False positives after a 60-minute wait</p>
+<p class="stat-detail" id="wait-detail">True positives fall to 3,348. Same 1-litre threshold.</p>
+</article>
+</div>
+<p class="source" id="source-line">Source: Riccardo Zese, Elena Bellodi, Chiara Luciani and Stefano Alvisi, <a href="https://doi.org/10.1109/ACCESS.2021.3111113">Neural Network Techniques for Detecting Intra-Domestic Water Leaks of Different Magnitude</a>, <a href="https://github.com/rzese/Intra-Domestic-Water-Leaks-Dataset">Intra-Domestic Water Leaks Dataset</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <span id="class-counts">40,428 rows: 30,744 no leak, 3,565 small, 5,511 medium, 608 large.</span> Archive SHA-256 <code id="sha">ed8e0e25a174459cf1b573c679af25ddd490573c49d8dcff5215fc6e343efdfd</code>. Labels are the dataset’s whole-day classes, not timed leak events.</p>
+<p id="mismatch" class="mismatch" hidden>The loaded benchmark file does not match the printed 1-litre totals. Figures on this page have been replaced with the loaded file.</p>
+</section>
+<p id="status" class="frame status" role="status">Loading the comparison and meter traces…</p>
+<noscript><p class="frame status">The counts above are the published result. Enable JavaScript to change the threshold, inspect a meter-day, and export CSV, or open <a href="benchmark.json">benchmark.json</a> directly.</p></noscript>
+<div class="workspace frame" id="benchmark" hidden>
+<section class="card" id="compare" aria-labelledby="compare-title">
+<div class="section-head">
+<div>
+<p class="eyebrow">Compare detectors</p>
+<h2 id="compare-title">What a wait changes</h2>
+</div>
+<a class="download" download="waterlens-detector-results.csv" id="download">Download these two rows (CSV)</a>
+</div>
+<p class="note">The headline above stays on the 1-litre rule with no wait. These controls compare that immediate rule with a wait, at 1 or 5 litres per interval.</p>
+<form id="options" class="options">
+<label>Volume threshold<select id="threshold"><option value="1">1 L per interval</option><option value="5">5 L per interval</option></select></label>
+<label>Persistence wait<select id="wait"><option value="15">15 minutes</option><option value="60">60 minutes</option></select></label>
+</form>
+<div class="scroller">
+<table>
+<caption>Whole-day scoring against the published labels. Counts are days, not intervals.</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">False-alert rate</th></tr></thead>
+<tbody id="comparison"></tbody>
+</table>
+</div>
+<p id="summary" class="takeaway" aria-live="polite"></p>
+</section>
+<section class="card" id="trace-section" aria-labelledby="inspect-title">
+<div class="section-head">
+<div>
+<p class="eyebrow">Open a meter trace</p>
+<h2 id="inspect-title">One recorded day</h2>
+</div>
+</div>
+<p class="note">Six source rows from each published class, in ascending row order. They were not picked because a rule looked good on them.</p>
+<div class="options">
+<label>Published class<select id="class"></select></label>
+<label>Example meter-day<select id="day"></select></label>
+</div>
+<div class="legend"><span class="key volume">Metered volume</span><span class="key threshold">Threshold alert</span><span class="key persistence">Persistence alert</span></div>
+<figure>
+<svg id="trace" viewBox="0 0 800 300" role="img" aria-labelledby="chart-title chart-desc"></svg>
+<figcaption id="trace-summary"></figcaption>
+</figure>
+<details>
+<summary>View the meter readings</summary>
+<div class="scroller readings">
+<table>
+<caption>Recorded intervals from the selected source row</caption>
+<thead><tr><th scope="col">Elapsed time</th><th scope="col">Volume (L)</th><th scope="col">Threshold</th><th scope="col">Persistence</th></tr></thead>
+<tbody id="readings"></tbody>
+</table>
+</div>
+</details>
+</section>
+</div>
+<section class="method frame">
+<h2>What this page can tell you</h2>
+<p>A day counts as flagged when the rule raises at least one alert. Recall is the share of source-labeled leak days flagged. Precision is the share of flagged days that are labeled leak. The false-alert rate is the share of non-leak days flagged. The published label applies to the whole row. This page cannot estimate how late an alert would have been, name the cause of a false alert, or decide whether a building has a leak.</p>
+<p>An alert opens on the first interval in a continuous above-threshold run whose start is at least the wait after the run began. A wait of zero opens on the first interval at or above the threshold. The file has 287 volume intervals per day; nothing is written into a missing slot.</p>
+<p>Data and the adapted extracts on this page are <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Code is <a href="https://github.com/Harry0052/waterlens/blob/main/LICENSE">MIT</a>. Volumes in the source are cubic metres and convert exactly to integer litres on this archive.</p>
+</section>
+</main>
+<footer class="site-footer">
+<div class="frame">WaterLens · Python research benchmark · Not a monitor, a bill, or a reason to shut off water.</div>
+</footer>
+</body>
+</html>
